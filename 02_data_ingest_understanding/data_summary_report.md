@@ -93,7 +93,7 @@ As principais rotas são:
 
 A documentação interativa fica disponível em `/docs`.
 
-Os registros enviados pelo `POST /acidentes` permanecem temporariamente na memória da API. Eles podem ser consultados enquanto o servidor estiver em execução, mas não alteram o CSV oficial da PRF e são removidos quando a API é reiniciada.
+A rota POST /acidentes salva os cadastros em um banco SQLite local, separado da base oficial da PRF. Após reiniciar a API, GET /acidentes?limite=1 retornou o mesmo cadastro de teste (API-1), confirmando a persistência.
 
 ## 8. Resumo dos acidentes com LLM
 

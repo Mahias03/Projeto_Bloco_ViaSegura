@@ -11,6 +11,10 @@ from functools import lru_cache
 from threading import Lock
 from typing import Annotated
 
+import json
+import sqlite3
+from contextlib import closing
+
 class UnidadeFederativa(str, Enum):
     AC = "AC"
     AL = "AL"
@@ -142,7 +146,17 @@ caminho_noticias = (
     / "noticias_seguranca_viaria.csv"
 )
 
-acidentes_recebidos: list[dict] = []
+banco_api = caminho_dados.parent / "cadastros_api.sqlite3"
+
+def abrir_banco():
+    conexao = sqlite3.connect(banco_api)
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS acidentes (
+            id INTEGER PRIMARY KEY,
+            dados TEXT NOT NULL
+        )
+    """)
+    return conexao
 
 @app.get("/", response_model=RespostaInicio)
 def inicio():
@@ -163,7 +177,7 @@ def consultar_acidentes(
         le=100
     )
 ):
-    """Consulta acidentes com filtros opcionais e inclui registros temporários enviados à API."""
+    """Consulta acidentes da PRF e cadastros locais com filtros opcionais."""
 
     try:
         dados = pd.read_csv(caminho_dados)
@@ -171,14 +185,14 @@ def consultar_acidentes(
         raise HTTPException(status_code=404, detail="O arquivo de acidentes não foi encontrado.")
 
     # Coloca os registros enviados antes dos acidentes da amostra.
-    if acidentes_recebidos:
-        dados_recebidos = pd.DataFrame(list(reversed(acidentes_recebidos)))
-        dados_recebidos = dados_recebidos.reindex(columns=dados.columns)
+    with closing(abrir_banco()) as conexao:
+        linhas = conexao.execute("SELECT id, dados FROM acidentes ORDER BY id DESC")
+        registros = [{"id": f"API-{numero}", **json.loads(dados_json)}
+                     for numero, dados_json in linhas]
 
-        dados = pd.concat(
-            [dados_recebidos, dados],
-            ignore_index=True
-        )
+    if registros:
+        recebidos = pd.DataFrame(registros).reindex(columns=dados.columns)
+        dados = pd.concat([recebidos, dados], ignore_index=True)
 
     # Aplica somente os filtros recebidos pela API.
     if uf:
@@ -246,19 +260,15 @@ def consultar_noticias(
 
 @app.post("/acidentes", status_code=201, response_model=RespostaEnvioAcidente)
 def adicionar_acidente(novo_acidente: NovoAcidente):
-    """Recebe um acidente e o mantém temporariamente na memória da API."""
+    """Cadastra um acidente no banco local da API."""
+    with closing(abrir_banco()) as conexao, conexao:
+        cursor = conexao.execute(
+            "INSERT INTO acidentes (dados) VALUES (?)",
+            (novo_acidente.model_dump_json(),),
+        )
+        registro = {"id": f"API-{cursor.lastrowid}", **novo_acidente.model_dump(mode="json")}
 
-    registro = {
-        "id": f"API-{len(acidentes_recebidos) + 1}",
-        **novo_acidente.model_dump(mode="json")
-    }
-
-    acidentes_recebidos.append(registro)
-
-    return {
-        "mensagem": "Acidente recebido com sucesso.",
-        "registro": registro
-    }
+    return {"mensagem": "Acidente recebido com sucesso.", "registro": registro}
 
 class DadosResumo(BaseModel):
     estado: list[str]
