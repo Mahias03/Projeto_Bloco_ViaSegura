@@ -95,6 +95,14 @@ try:
     coluna2.metric("Mortos encontrados", total_mortos)
     coluna3.metric("Feridos encontrados", total_feridos)
 
+    resumo_anual = dados_filtrados.groupby("ano", as_index=False).agg(
+        acidentes=("id", "size"),
+        mortos=("mortos", "sum"),
+        feridos=("feridos", "sum"),
+    )
+    st.subheader("Acidentes e vítimas por ano")
+    st.dataframe(resumo_anual, hide_index=True)
+
     # Organiza os valores ausentes antes de contar os registros.
     estados_registrados = dados_filtrados["uf"].astype("string").fillna("Não informado").str.strip()
     fases_registradas = dados_filtrados["fase_dia"].astype("string").fillna("Não informado").str.strip()
@@ -206,7 +214,7 @@ try:
         st.warning("Nenhum acidente foi encontrado com os filtros selecionados.")
     else:
         st.dataframe(
-            dados_filtrados,
+            dados_filtrados.head(500),
             width="stretch",
             hide_index=True
         )
@@ -221,7 +229,7 @@ try:
             mime="text/csv"
         )
 
-    st.caption(f"Exibindo {total_acidentes} de {len(dados_completos)} acidentes disponíveis.")
+        st.caption(f"{total_acidentes:,} acidentes correspondem aos filtros. A tabela mostra até 500.")
 
 except FileNotFoundError:
     st.error("O arquivo amostra_acidentes.csv não foi encontrado.")

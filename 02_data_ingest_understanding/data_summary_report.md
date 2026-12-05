@@ -12,9 +12,7 @@ A principal fonte do projeto é a base de dados abertos da Polícia Rodoviária 
 
 Os dados são disponibilizados em arquivos CSV e organizados por ocorrência. Cada linha representa um acidente registrado em uma rodovia federal.
 
-O protótipo utiliza uma amostra de 20 acidentes de 2025, armazenada em:
-
-`02_data_ingest_understanding/data/amostra_acidentes.csv`
+A página Acidentes utiliza `02_data_ingest_understanding/data/acidentes_prf_2021_2025.parquet`, gerado por `preparar_base_prf.py` a partir dos cinco arquivos anuais da PRF. São 342.670 ocorrências, 28.671 mortos e 391.546 feridos. Os totais de cada ano foram conferidos no painel.
 
 As principais informações utilizadas são:
 
@@ -50,7 +48,7 @@ O uso de Selenium foi avaliado, mas não foi necessário porque o conteúdo util
 
 ## 4. Upload e download de dados
 
-A aplicação permite o envio de arquivos CSV com a mesma estrutura da amostra de acidentes.
+A aplicação permite o envio de arquivos CSV com todas as colunas da base consolidada de acidentes.
 
 As colunas do arquivo são verificadas antes da inclusão. Os novos registros são combinados com a base existente e as duplicidades são removidas.
 
@@ -73,7 +71,7 @@ Os principais tratamentos são:
 
 ## 6. Qualidade e limitações
 
-Os dados da PRF representam somente acidentes registrados em rodovias federais. A amostra atual contém apenas 20 registros e serve para demonstrar o funcionamento da aplicação, não sendo suficiente para representar todos os acidentes do país.
+A base reúne ocorrências registradas pela PRF em rodovias federais de 2021 a 2025. Cada ID identifica uma ocorrência e não há IDs repetidos. Os indicadores mostram contagens absolutas. Para comparar o risco entre rodovias, seria necessário conhecer também o volume de tráfego.
 
 A coleta das notícias depende da estrutura da página do Observatório. Caso o site seja alterado, o script poderá precisar de ajustes.
 
@@ -109,7 +107,6 @@ O texto gerado é experimental e pode conter erros ou contradições. Os indicad
 
 Nas próximas etapas, o projeto poderá incluir:
 
-- dados completos da PRF de outros anos;
 - filtros por município, rodovia e período;
 - integração com a API de Localidades do IBGE;
 - mapa interativo utilizando latitude e longitude;

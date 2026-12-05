@@ -12,7 +12,7 @@ caminho_dados = (
     pasta_projeto
     / "02_data_ingest_understanding"
     / "data"
-    / "amostra_acidentes.csv"
+    / "acidentes_prf_2021_2025.parquet"
 )
 
 caminho_noticias = (
@@ -25,6 +25,8 @@ caminho_noticias = (
 
 @st.cache_data
 def carregar_dados(caminho):
+    if caminho.suffix == ".parquet":
+        return pd.read_parquet(caminho)
     return pd.read_csv(caminho)
 
 
