@@ -18,9 +18,13 @@ A quantidade de registros, a variedade das informações e a divisão dos dados 
 
 Além disso, notícias e informações relacionadas à segurança viária estão distribuídas em páginas externas, dificultando a consulta conjunta dos dados de acidentes e dos conteúdos informativos.
 
+Uma decisão concreta para o gestor de segurança viária é escolher quais rodovias e fases do dia devem receber primeiro uma investigação técnica. O local com mais acidentes pode ser diferente daquele que concentra mais mortes ou feridos. Para definir uma prioridade, o gestor precisa comparar esses indicadores no mesmo período e conseguir mostrar quais registros sustentam sua escolha.
+
 ## 4. Objetivo geral
 
 Desenvolver uma aplicação multipágina para organizar, consultar e apresentar dados de acidentes em rodovias federais, complementando a análise com conteúdos públicos coletados da web e disponibilizando os dados por meio de uma API.
+
+Apoiar gestores de segurança viária na identificação de prioridades de investigação em rodovias federais brasileiras. Para isso, o Via Segura reúne em um dashboard os registros da PRF e permite comparar ocorrências, mortos e feridos. As notícias do Observatório Nacional de Segurança Viária e seus resumos auxiliam o gestor a localizar iniciativas relacionadas ao tema e consultar a matéria original antes de utilizá-la.
 
 ## 5. Objetivos específicos
 
@@ -59,12 +63,13 @@ Desenvolver uma aplicação multipágina para organizar, consultar e apresentar 
 | Gerar resumos experimentais | Rota de resumo integrada à LLM local e à interface |
 | Garantir a reprodução do projeto | Dependências registradas em `requirements.txt` e `requirements_api.txt` |
 | Resumir notícias | Texto coletado enviado à API e resumo apresentado na aplicação |
+| Comparar a gravidade das ocorrências | Para uma UF e um ano selecionados, apresentar o número de acidentes, mortos e feridos por fase do dia. A soma de cada indicador deve coincidir com o total dos registros filtrados. |
+| Apoiar uma decisão de investigação | Demonstrar um caso em que o gestor seleciona uma rodovia e uma fase do dia para investigar, identifica o período analisado e justifica a escolha com pelo menos dois indicadores da PRF. |
+| Permitir a conferência da decisão | Reproduzir os números do caso demonstrado a partir do CSV exportado com os mesmos filtros. Quando uma notícia for utilizada para contextualizar a análise, disponibilizar o link da matéria original. |
 
 ## 7. Público-alvo
 
-O público-alvo é formado por cidadãos, motoristas, pesquisadores, estudantes e profissionais interessados em segurança viária.
-
-A aplicação também pode auxiliar gestores públicos e organizações do setor na consulta e interpretação inicial dos dados, sem substituir análises oficiais ou estudos técnicos especializados.
+O usuário principal é o gestor de segurança viária que precisa escolher onde investigar a concentração de acidentes com vítimas. Seu uso típico é selecionar um período e uma área, comparar rodovias e fases do dia e registrar a justificativa da prioridade escolhida. Cidadãos, motoristas, estudantes e pesquisadores também podem consultar os registros e as notícias reunidos na aplicação.
 
 ## 8. ODS atendidos
 
@@ -78,9 +83,11 @@ O projeto também está relacionado ao ODS 11 por apresentar informações relac
 
 ### Relação com ESG
 
-Na dimensão social, o projeto facilita o acesso a informações sobre acidentes e segurança viária. Na dimensão de governança, reúne dados públicos e notícias que podem apoiar a consulta e a transparência das informações sobre trânsito.
+Na dimensão social, o gestor pode identificar onde se concentram mortes e ferimentos e direcionar a investigação para os locais com maior número de vítimas. Esse uso se relaciona ao ODS 3 pelo acompanhamento das consequências dos acidentes para a saúde e ao ODS 11 pelo apoio ao planejamento da segurança dos deslocamentos.
 
-Os gráficos são calculados a partir dos dados disponíveis; a LLM complementa a apresentação com resumos experimentais das notícias. Os resultados devem ser conferidos e não representam, por si só, um impacto comprovado na segurança viária.
+Na dimensão de governança, a prioridade escolhida pode ser conferida por outra pessoa: o gestor informa a fonte, o período e os filtros utilizados, e os totais podem ser reproduzidos a partir dos registros exportados. A aplicação calcula os indicadores com base na PRF. Os resumos gerados pela LLM complementam a leitura e podem ser conferidos na matéria original.
+
+Os indicadores descrevem as ocorrências registradas pela PRF em rodovias federais. Para estimar o risco por viagem, seria necessário conhecer também o volume de tráfego. Uma eventual redução de acidentes após uma intervenção exigiria uma avaliação própria.
 
 ## 9. Escopo do projeto
 
