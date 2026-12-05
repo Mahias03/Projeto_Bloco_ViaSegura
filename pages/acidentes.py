@@ -1,10 +1,22 @@
 import pandas as pd
 import streamlit as st
 import requests
+import unicodedata
 
 from comum import carregar_dados, caminho_dados
 
 URL_API_RESUMO = "http://127.0.0.1:8000/resumo"
+
+def normalizar_nome(nome):
+    return unicodedata.normalize("NFKD", nome).encode("ascii", "ignore").decode().upper().strip()
+
+
+@st.cache_data(ttl=86400)
+def buscar_municipios_ibge(uf):
+    url = f"https://servicodados.ibge.gov.br/api/v1/localidades/estados/{uf}/municipios"
+    resposta = requests.get(url, timeout=10)
+    resposta.raise_for_status()
+    return {normalizar_nome(m["nome"]): m["id"] for m in resposta.json()}
 
 st.title("Análise interativa dos acidentes")
 
@@ -55,6 +67,8 @@ try:
     opcoes_uf = sorted(dados_completos["uf"].dropna().astype(str).unique())
     opcoes_classificacao = sorted(dados_completos["classificacao_acidente"].dropna().astype(str).unique())
     opcoes_fase_dia = sorted(dados_completos["fase_dia"].dropna().astype(str).unique())
+    opcoes_ano = sorted(dados_completos["ano"].dropna().unique())
+    anos_selecionados = st.multiselect("Ano", opcoes_ano)
 
     coluna_filtro1, coluna_filtro2, coluna_filtro3 = st.columns(3)
 
@@ -71,10 +85,38 @@ try:
 
     dados_filtrados = dados_completos.copy()
 
+    if anos_selecionados:
+        dados_filtrados = dados_filtrados[dados_filtrados["ano"].isin(anos_selecionados)]
+
     # Aplica somente os filtros que possuem opções selecionadas.
     if ufs_selecionadas:
         dados_filtrados = dados_filtrados[dados_filtrados["uf"].astype(str).isin(ufs_selecionadas)]
 
+    opcoes_municipio = sorted(dados_filtrados["municipio"].dropna().unique())
+    municipios_selecionados = st.multiselect("Município", opcoes_municipio)
+
+    if municipios_selecionados:
+        dados_filtrados = dados_filtrados[
+            dados_filtrados["municipio"].isin(municipios_selecionados)
+        ]
+
+    if len(ufs_selecionadas) == 1 and len(municipios_selecionados) == 1:
+        try:
+            cadastro = buscar_municipios_ibge(ufs_selecionadas[0])
+            codigo = cadastro.get(normalizar_nome(municipios_selecionados[0]))
+            st.caption(f"Código IBGE: {codigo}" if codigo else "Município não localizado no IBGE.")
+        except requests.RequestException:
+            st.caption("IBGE indisponível. Os filtros da PRF continuam ativos.")
+
+    rodovias = pd.to_numeric(dados_filtrados["br"], errors="coerce")
+    opcoes_br = sorted(rodovias.dropna().unique())
+    brs_selecionadas = st.multiselect(
+        "Rodovia", opcoes_br, format_func=lambda br: f"BR-{int(br):03d}"
+    )
+
+    if brs_selecionadas:
+        dados_filtrados = dados_filtrados[rodovias.isin(brs_selecionadas)]
+    
     if classificacoes_selecionadas:
         dados_filtrados = dados_filtrados[
             dados_filtrados["classificacao_acidente"].astype(str).isin(classificacoes_selecionadas)
@@ -102,6 +144,39 @@ try:
     )
     st.subheader("Acidentes e vítimas por ano")
     st.dataframe(resumo_anual, hide_index=True)
+
+    vitimas = dados_filtrados[["mortos", "feridos"]].apply(pd.to_numeric, errors="coerce")
+    fases = dados_filtrados["fase_dia"].fillna("Não informado")
+    resumo_fase = vitimas.groupby(fases).sum().sort_values("mortos", ascending=False)
+
+    st.subheader("Mortos e feridos por fase do dia")
+    st.dataframe(resumo_fase)
+
+    st.subheader("Tipos de acidente mais frequentes")
+    tipos = dados_filtrados["tipo_acidente"].fillna("Não informado")
+    contagem = tipos.value_counts().head(10).rename("Acidentes")
+    st.bar_chart(contagem, horizontal=True, sort=False)
+
+    tipo_escolhido = st.selectbox(
+        "Investigar causas de um tipo de acidente",
+        contagem.index.tolist(),
+    )
+    if tipo_escolhido:
+        causas = dados_filtrados.loc[tipos.eq(tipo_escolhido), "causa_acidente"]
+        ranking = causas.fillna("Não informado").value_counts().head(10)
+        st.subheader("Causas mais registradas nesse tipo de acidente")
+        st.bar_chart(ranking.rename("Acidentes"), horizontal=True, sort=False)
+
+    st.subheader("Localização dos acidentes do recorte")
+    if st.toggle("Mostrar mapa"):
+        pontos = dados_filtrados[["latitude", "longitude"]].apply(pd.to_numeric, errors="coerce")
+        pontos = pontos[pontos["latitude"].between(-90, 90) & pontos["longitude"].between(-180, 180)]
+        if pontos.empty:
+            st.info("Nenhuma coordenada válida neste recorte.")
+        else:
+            amostra = pontos.sample(5000, random_state=42) if len(pontos) > 5000 else pontos
+            st.caption(f"Exibindo {len(amostra)} de {len(pontos)} registros com coordenadas válidas.")
+            st.map(amostra)
 
     # Organiza os valores ausentes antes de contar os registros.
     estados_registrados = dados_filtrados["uf"].astype("string").fillna("Não informado").str.strip()
