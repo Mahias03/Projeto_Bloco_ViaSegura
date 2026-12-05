@@ -1,4 +1,5 @@
 import streamlit as st
+from comum import caminho_dados, carregar_dados
 
 st.title("🚦 Via Segura")
 st.subheader("Análise de acidentes em rodovias federais brasileiras")
@@ -68,6 +69,19 @@ st.markdown(
     - [Projeto Vida no Trânsito — Ministério da Saúde](https://www.gov.br/saude/pt-br/composicao/svsa/vigilancia-de-doencas-cronicas-nao-transmissiveis/vigilancia-de-violencias-e-acidentes/pvt)  
       Iniciativa que utiliza dados e evidências para apoiar o planejamento e a avaliação de ações de prevenção de mortes e lesões no trânsito.
     """
+)
+
+st.subheader("ODS 3.6.1 · Mortalidade no trânsito no Brasil")
+ods = carregar_dados(caminho_dados.with_name("ods_3_6_1_brasil.csv"))
+ods = ods.sort_values("ano").rename(
+    columns={"ano": "Ano", "obitos_por_100_mil": "Óbitos por 100 mil habitantes"}
+)
+ods["Ano"] = ods["Ano"].astype(str)
+st.line_chart(ods, x="Ano", y="Óbitos por 100 mil habitantes")
+st.caption(
+    "A série abrange o Brasil. Os filtros da página Acidentes se aplicam "
+    "aos registros da PRF em rodovias federais. "
+    "[Fonte · ODS Brasil](https://odsbrasil.gov.br/objetivo3/indicador361)"
 )
 
 st.divider()

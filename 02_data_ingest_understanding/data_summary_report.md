@@ -44,7 +44,13 @@ Para a sumarização, um segundo script acessa os links das notícias e extrai o
 
 Na aplicação, o usuário seleciona uma notícia e solicita um resumo. O texto coletado é enviado à API e processado localmente pelo modelo Qwen2.5-1.5B-Instruct.
 
-O uso de Selenium foi avaliado, mas não foi necessário porque o conteúdo utilizado já está presente no HTML obtido pelo Requests. BeautifulSoup atende à necessidade atual com menor complexidade e tempo de execução. O Selenium poderá ser utilizado futuramente caso uma fonte dependa de conteúdo carregado por JavaScript.
+O uso de Selenium foi avaliado, mas não foi necessário porque o conteúdo utilizado já está presente no HTML obtido pelo Requests. BeautifulSoup atende à necessidade atual com menor complexidade e tempo de execução. 
+
+### Indicador nacional ODS 3.6.1
+
+A página Início apresenta a taxa brasileira de mortalidade por lesões detrânsito entre 2000 e 2024. O coletor usa Selenium com Microsoft Edge para ler o gráfico após o carregamento por JavaScript. Em 2024, o portal, o CSV e o painel apresentaram 17,5 óbitos por 100 mil habitantes. [Fonte oficial](https://odsbrasil.gov.br/objetivo3/indicador361)
+
+O painel lê o CSV versionado. Para refazer a coleta, execute`python 02_data_ingest_understanding/coletar_ods.py` na raiz do projeto,com o ambiente virtual ativo, Edge instalado e acesso à internet.
 
 ## 4. Upload e download de dados
 
