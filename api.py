@@ -279,6 +279,9 @@ class DadosResumo(BaseModel):
     feridos: int = Field(ge=0, strict=True)
     acidentes_por_estado: dict[str, Annotated[int, Field(ge=0, strict=True)]]
     acidentes_por_fase_dia: dict[str, Annotated[int, Field(ge=0, strict=True)]]
+    ano: list[int] = Field(default_factory=list)
+    municipio: list[str] = Field(default_factory=list)
+    rodovia: list[str] = Field(default_factory=list)
 
     # Confere se cada distribuição soma o total de acidentes.
     @model_validator(mode="after")
@@ -290,6 +293,8 @@ class DadosResumo(BaseModel):
             raise ValueError("A soma por fase do dia deve ser igual ao total de acidentes.")
 
         return self
+
+
 
 class RespostaResumo(BaseModel):
     tipo_analise: str

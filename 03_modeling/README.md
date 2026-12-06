@@ -166,3 +166,22 @@ A notícia selecionada é enviada pela aplicação à rota `POST /resumo-noticia
 | Texto com menos de 100 caracteres | Requisição rejeitada com HTTP 422 |
 
 Os tempos foram observados no computador utilizado no desenvolvimento e podem variar. O erro identificado no primeiro teste mostra que a resposta deve ser conferida com a notícia original.
+
+## AT — Teste do resumo sobre os portais dos Detrans
+
+| Prompt | Tempo aproximado | Conferência com a matéria |
+|---|---|---|
+| Original | 3min40s | Apresentou 19 como o total de Detrans avaliados. |
+| Revisado | 4min05s | Identificou a abrangência nacional. Omitiu os 19 Detrans que melhoraram entre 2024 e 2025 e os anos das notas da Bahia. |
+
+Foi realizada uma geração por versão. A comparação documenta o resultado desta matéria.
+
+### AT — Resumo de acidentes na BR-101/RJ em 2025
+
+A primeira geração omitiu o ano e a rodovia e alterou os nomes de duas fases.
+Após enviar os filtros pela API e ajustar o prompt, o Qwen reproduziu
+os três filtros e os totais do painel: 2.415 acidentes, 138 mortos e 2.987 feridos.
+
+As contagens coincidiram com a PRF: Pleno dia (1.400), Plena Noite (796),
+Anoitecer (129) e Amanhecer (90). Nesta geração, o texto repetiu o total
+estadual e ultrapassou o limite solicitado de duas frases.

@@ -93,7 +93,7 @@ try:
                     st.warning("O texto deve ter entre 100 e 8.000 caracteres.")
                 elif st.button("Gerar resumo da notícia"):
                     try:
-                        with st.spinner("Gerando resumo. Isso pode levar alguns segundos..."):
+                        with st.spinner("Gerando resumo. Nos testes locais, a espera foi de cerca de 2 a 4 minutos."):
                             resposta = requests.post(
                                 "http://127.0.0.1:8000/resumo-noticia",
                                 json={"texto": texto_noticia},

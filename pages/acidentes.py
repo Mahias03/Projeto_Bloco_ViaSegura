@@ -147,9 +147,14 @@ try:
 
     vitimas = dados_filtrados[["mortos", "feridos"]].apply(pd.to_numeric, errors="coerce")
     fases = dados_filtrados["fase_dia"].fillna("Não informado")
-    resumo_fase = vitimas.groupby(fases).sum().sort_values("mortos", ascending=False)
+    resumo_fase = vitimas.groupby(fases).agg(
+        acidentes=("mortos", "size"),
+        mortos=("mortos", "sum"),
+        feridos=("feridos", "sum"),
+    ).sort_values("mortos", ascending=False)
 
-    st.subheader("Mortos e feridos por fase do dia")
+    resumo_fase.loc["Total"] = resumo_fase.sum()
+    st.subheader("Acidentes e vítimas por fase do dia")
     st.dataframe(resumo_fase)
 
     st.subheader("Tipos de acidente mais frequentes")
@@ -219,7 +224,10 @@ try:
         "mortos": total_mortos,
         "feridos": total_feridos,
         "acidentes_por_estado": acidentes_por_estado,
-        "acidentes_por_fase_dia": acidentes_por_fase_dia
+        "acidentes_por_fase_dia": acidentes_por_fase_dia,
+        "ano": [int(ano) for ano in anos_selecionados],
+        "municipio": list(municipios_selecionados),
+        "rodovia": [f"BR-{int(br):03d}" for br in brs_selecionadas]
     }
 
     # Guarda o resumo durante a sessão enquanto os dados forem os mesmos.
