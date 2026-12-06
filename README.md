@@ -48,13 +48,20 @@ Esses registros não alteram o arquivo original da PRF, não aparecem automatica
 
 ## Coleta de conteúdo da web
 
-As notícias são coletadas da página de comunicação do Observatório Nacional de Segurança Viária.
+**Notícias do ONSV.** O portal entrega as matérias em HTML. Os scripts usam Requests e BeautifulSoup para extrair os títulos, os links e os textos. A coleta seleciona até dez notícias, identifica o projeto acadêmico no cabeçalho das requisições e faz uma pausa de 0,5 segundo entre matérias. A página Notícias oferece o link original para conferir o resumo do Qwen. [Coleta das notícias](02_data_ingest_understanding/coletar_noticias.py) · [Extração dos textos](02_data_ingest_understanding/coletar_textos_noticias.py)
 
-A página disponibiliza o conteúdo diretamente em seu HTML. Por isso, Requests e BeautifulSoup foram suficientes para a coleta.
+**Indicador ODS 3.6.1 do IBGE.** O portal monta o gráfico com JavaScript. O Selenium abre o Edge e aguarda a série ficar disponível. Antes de salvar o CSV, o script verifica se há exatamente um valor por ano de 2000 a 2024. A página Início lê o arquivo versionado. Em 2024, o portal, o CSV e o painel apresentaram 17,5 óbitos por lesões de trânsito por 100 mil habitantes no Brasil. [Coletor do indicador](02_data_ingest_understanding/coletar_ods.py)
 
-O uso do Selenium foi avaliado, mas não foi necessário nesta etapa. Ele poderá ser utilizado futuramente caso a fonte escolhida passe a carregar informações dinamicamente com JavaScript.
+## CRISP-DM no Via Segura
 
-Os textos das matérias são extraídos para `noticias_com_texto.csv` e utilizados na geração dos resumos.
+| Fase | Aplicação no projeto | Evidência |
+|---|---|---|
+| Entendimento do negócio | Definir como um gestor escolhe a rodovia e a fase do dia que merecem investigação. | [Project Charter](01_business_understanding/project_charter.md) |
+| Entendimento dos dados | Identificar o que cada ocorrência da PRF representa, a cobertura das fontes e os limites da comparação. | [Data Summary Report](02_data_ingest_understanding/data_summary_report.md) |
+| Preparação dos dados | Consolidar os cinco arquivos anuais da PRF, verificar os IDs e gerar o Parquet usado pelo painel e pela API. | [Preparação da base](02_data_ingest_understanding/preparar_base_prf.py) |
+| Modelagem | Comparar duas versões do Qwen em CPU e ajustar os prompts para resumir indicadores e notícias. | [Escolha do modelo e testes](03_modeling/README.md) |
+| Avaliação | Conferir os totais por fase do dia e comparar as afirmações do Qwen com a tabela da PRF e a matéria original. | [Testes de aceitação](05_acceptance/README.md) |
+| Implantação | Reproduzir a instalação a partir do GitHub e executar Streamlit, FastAPI e Qwen localmente. | [Guia de implantação](04_deployment/README.md) |
 
 ## Estrutura do projeto
 
