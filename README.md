@@ -92,7 +92,7 @@ py -m venv .venv
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m pip install -r requirements_api.txt
+python -m pip check
 ```
 
 ### 4. Preparar o modelo local
