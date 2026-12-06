@@ -1,40 +1,29 @@
 # Via Segura
 
-Projeto individual desenvolvido por Matheus Afonso para o TP5 da disciplina de Projeto de Bloco — Inteligência Artificial Aplicada.
+Avaliação de Trimestre (AT) de Projeto de Bloco — Inteligência Artificial Aplicada, desenvolvida por Matheus Afonso.
 
-## Descrição
+O Via Segura reúne 342.670 acidentes registrados pela PRF em rodovias federais de 2021 a 2025. O painel ajuda gestores de trânsito a escolher quais trechos e períodos investigar. A aplicação também apresenta o indicador nacional ODS 3.6.1 e gera resumos de acidentes e notícias com o Qwen local.
 
-O Via Segura é uma aplicação desenvolvida em Python para facilitar a consulta e a interpretação de dados sobre acidentes em rodovias federais brasileiras.
+![Página inicial do Via Segura com um exemplo de decisão para o gestor](evidencias/inicio.png)
 
-O projeto combina uma interface multipágina criada com Streamlit, dados abertos da Polícia Rodoviária Federal, notícias coletadas da web e uma API desenvolvida com FastAPI.
+## Qual fase do dia investigar na BR-101/RJ?
 
-## Funcionalidades
+Em 2025, o pleno dia concentrou 1.400 dos 2.415 acidentes registrados nesse recorte. A plena noite concentrou 83 das 138 mortes (60,1%). Se a prioridade é prevenir mortes, o gestor pode começar identificando os trechos com mais ocorrências fatais à noite.
 
-- Navegação entre diferentes páginas da aplicação.
-- Indicadores de acidentes, mortos e feridos.
-- Filtros por estado, classificação do acidente e fase do dia.
-- Exibição dos registros em tabela.
-- Upload de arquivos CSV compatíveis com a base.
-- Manutenção dos dados enviados durante a sessão.
-- Download dos registros filtrados.
-- Coleta de notícias com Requests e BeautifulSoup.
-- Pesquisa nos títulos e subtítulos das notícias.
-- Estatísticas de palavras, gráfico de frequência e nuvem de palavras.
-- Consulta de acidentes e notícias por meio de uma API.
-- Envio temporário de novos acidentes para a API.
-- Documentação automática dos endpoints com Swagger.
-- Geração experimental de resumos dos acidentes filtrados com uma LLM local.
-- Gráfico de acidentes por fase do dia.
-- Resumo experimental de notícias com uma LLM local.
+Para reproduzir a análise, abra **Acidentes**, selecione **2025 → RJ → BR-101** e deixe os demais filtros vazios.
 
-## Páginas da aplicação
+![Acidentes, mortos e feridos por fase do dia na BR-101/RJ em 2025](evidencias/acidentes_br101_rj_2025.png)
 
-| Página | Conteúdo |
+## Funcionalidades por página
+
+| Página | O que o usuário pode fazer |
 |---|---|
-| Início | Apresentação do projeto, objetivos, ODS e iniciativas semelhantes |
-| Acidentes | Upload, filtros, indicadores, tabela e download dos dados |
-| Notícias | Pesquisa, tabela, estatísticas, nuvem de palavras e resumo com IA |
-| API | Consulta e envio de dados utilizando a API Via Segura |
+| Início | Conhecer o caso da BR-101/RJ e explorar a série nacional de mortalidade no trânsito do ODS 3.6.1, de 2000 a 2024. |
+| Acidentes | Filtrar por ano, estado, município, rodovia, classificação e fase do dia. Comparar acidentes e vítimas, investigar tipos e causas, consultar o código IBGE e explorar o mapa. |
+| Notícias | Pesquisar matérias do ONSV, explorar a nuvem de palavras e comparar o resumo do Qwen com a notícia original. |
+| API | Consultar acidentes e notícias e cadastrar ocorrências em um banco SQLite local. |
+
+Em **Acidentes**, o usuário também pode importar um CSV para a sessão, baixar os registros filtrados e solicitar um resumo experimental ao Qwen local.
 
 ## API Via Segura
 
@@ -44,7 +33,7 @@ A API foi desenvolvida com FastAPI e possui os seguintes endpoints:
 |---|---|---|
 | GET | `/` | Verificar o funcionamento da API |
 | GET | `/acidentes` | Consultar acidentes e aplicar filtros |
-| POST | `/acidentes` | Enviar temporariamente um novo acidente |
+| POST | `/acidentes` | Cadastrar um acidente no SQLite local |
 | GET | `/noticias` | Consultar as notícias coletadas |
 | POST | `/resumo` | Gerar um resumo dos indicadores e filtros recebidos |
 | POST | `/resumo-noticia` | Gerar um resumo do texto de uma notícia |
@@ -53,7 +42,7 @@ A documentação interativa da API fica disponível em:
 
 [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-Os acidentes enviados pelo endpoint `POST /acidentes` são armazenados somente na memória da API. Eles podem ser consultados pelo endpoint `GET /acidentes` enquanto o servidor estiver em execução.
+Os cadastros enviados por `POST /acidentes` recebem um identificador próprio e continuam disponíveis em `GET /acidente`s após reiniciar a API. O banco SQLite é separado da base oficial da PRF.
 
 Esses registros não alteram o arquivo original da PRF, não aparecem automaticamente na página comum de acidentes e são removidos quando o servidor da API é reiniciado.
 
@@ -180,13 +169,13 @@ Se a coleta dos textos falhar, restaure a cópia da lista anterior para manter o
 
 ## Limitações atuais
 
-A aplicação utiliza uma amostra de 20 acidentes da PRF para demonstrar suas funcionalidades. Portanto, os resultados não representam todos os acidentes ocorridos no Brasil.
+O painel e a API consultam a base de 342.670 ocorrências registradas pela PRF em rodovias federais de 2021 a 2025. A rota GET /acidentes também inclui cadastros locais do SQLite, identificados pelo prefixo API-. Cada consulta retorna até 20 registros por padrão e aceita um limite de até 100.
 
 A API funciona localmente e os dados enviados para ela não possuem armazenamento permanente.
 
 A LLM é experimental e pode gerar textos incorretos, contraditórios ou incompletos. Os indicadores e a tabela devem ser usados para conferir seus resultados.
 
-Os resumos das notícias devem ser conferidos com as matérias originais. Nos testes realizados, a geração levou aproximadamente entre 1min50s e 2min30s, podendo variar conforme a notícia e o computador.
+Os resumos das notícias devem ser conferidos com as matérias originais. Nos testes realizados, a geração levou aproximadamente entre 3 a 4 minutos, podendo variar conforme a notícia e o computador.
 
 ## Melhorias futuras
 

@@ -102,7 +102,7 @@ st.divider()
 
 st.header("Enviar novo acidente")
 
-st.caption("O registro será validado e mantido temporariamente pela API.")
+st.caption("O cadastro será validado e salvo no banco SQLite local.")
 
 with st.form("formulario_novo_acidente"):
     data_acidente = st.date_input("Data do acidente")

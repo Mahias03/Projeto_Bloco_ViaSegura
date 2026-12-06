@@ -26,12 +26,22 @@ st.header("Objetivos do projeto")
 
 st.markdown(
     """
-    - Apresentar indicadores e filtros para uma amostra de acidentes da PRF.
+    - Analisar 342.670 acidentes registrados pela PRF em rodovias federais de 2021 a 2025.
     - Facilitar a consulta dos registros por meio de tabelas e gráficos.
     - Reunir notícias sobre segurança viária coletadas da web.
     - Gerar resumos experimentais de acidentes e notícias com uma LLM local.
     """
 )
+
+st.header("Qual fase do dia investigar primeiro?")
+st.markdown(
+    "Na BR-101/RJ, em 2025, **Pleno dia** concentrou o maior número de "
+    "acidentes (1.400 de 2.415). Já **Plena Noite** concentrou "
+    "**83 das 138 mortes (60,1%)**. Se a prioridade do gestor é prevenir "
+    "mortes, ele pode começar investigando os trechos e os tipos de acidente "
+    "com vítimas fatais à noite."
+)
+st.caption("Para reproduzir, abra Acidentes e selecione 2025 → RJ → BR-101.")
 
 st.header("ODS relacionados")
 

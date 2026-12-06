@@ -136,7 +136,7 @@ caminho_dados = (
     pasta_projeto
     / "02_data_ingest_understanding"
     / "data"
-    / "amostra_acidentes.csv"
+    / "acidentes_prf_2021_2025.parquet"
 )
 
 caminho_noticias = (
@@ -166,6 +166,10 @@ def inicio():
         "status": "online"
     }
 
+@lru_cache(maxsize=1)
+def carregar_prf():
+    return pd.read_parquet(caminho_dados)
+
 @app.get("/acidentes", response_model=RespostaConsultaAcidentes)
 def consultar_acidentes(
     uf: UnidadeFederativa | None = None,
@@ -180,7 +184,7 @@ def consultar_acidentes(
     """Consulta acidentes da PRF e cadastros locais com filtros opcionais."""
 
     try:
-        dados = pd.read_csv(caminho_dados)
+        dados = carregar_prf()
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="O arquivo de acidentes não foi encontrado.")
 
@@ -210,7 +214,7 @@ def consultar_acidentes(
             == fase_dia.value
         ]
 
-    dados = dados.head(limite).fillna("")
+    dados = dados.head(limite).astype(object).fillna("")
 
     return {
         "quantidade": len(dados),
