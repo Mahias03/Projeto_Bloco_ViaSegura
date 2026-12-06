@@ -14,32 +14,18 @@ st.write(
 )
 
 try:
-    resposta_inicial = requests.get(
-        f"{URL_API}/acidentes",
-        params={"limite": 100},
-        timeout=10
-    )
+    resposta = requests.get(f"{URL_API}/openapi.json", timeout=10)
+    resposta.raise_for_status()
+    esquemas = resposta.json()["components"]["schemas"]
 
-    resposta_inicial.raise_for_status()
-    acidentes_api = pd.DataFrame(resposta_inicial.json()["acidentes"])
-
-    st.success("Conexão com a API realizada com sucesso.")
-
-except requests.RequestException:
-    st.error("Não foi possível conectar com a API.")
-
-    st.code("python -m uvicorn api:app --reload")
-
+    opcoes_uf = sorted(esquemas["UnidadeFederativa"]["enum"])
+    opcoes_classificacao = sorted(esquemas["ClassificacaoAcidente"]["enum"])
+    opcoes_fase_dia = sorted(esquemas["FaseDia"]["enum"])
+except (requests.RequestException, KeyError, ValueError, TypeError):
+    st.error("Não foi possível carregar as opções da API. Confira se ela está em execução.")
     st.stop()
 
-if acidentes_api.empty:
-    st.warning("A API não retornou acidentes.")
-    st.stop()
-
-# Utiliza os dados da própria API para preparar as opções dos formulários.
-opcoes_uf = sorted(acidentes_api["uf"].dropna().astype(str).unique().tolist())
-opcoes_classificacao = sorted(acidentes_api["classificacao_acidente"].dropna().astype(str).unique().tolist())
-opcoes_fase_dia = sorted(acidentes_api["fase_dia"].dropna().astype(str).unique().tolist())
+st.success("Conexão com a API realizada com sucesso.")
 
 st.header("Consultar acidentes")
 

@@ -14,6 +14,7 @@ from typing import Annotated
 import json
 import sqlite3
 from contextlib import closing
+from fastapi.responses import JSONResponse
 
 class UnidadeFederativa(str, Enum):
     AC = "AC"
@@ -129,6 +130,23 @@ app = FastAPI(
     description="API para consulta e envio de dados relacionados à segurança viária.",
     version="1.0.0"
 )
+
+@app.exception_handler(sqlite3.OperationalError)
+async def tratar_erro_sqlite(request, erro):
+    logging.error("Falha no SQLite: %s", erro)
+    codigo = erro.sqlite_errorcode & 0xFF
+    if codigo in (
+        sqlite3.SQLITE_BUSY,
+        sqlite3.SQLITE_LOCKED,
+        sqlite3.SQLITE_CANTOPEN,
+        sqlite3.SQLITE_READONLY,
+    ):
+        return JSONResponse(
+            status_code=503, content={"detail": "Banco de cadastros indisponível."}
+        )
+    return JSONResponse(
+        status_code=500, content={"detail": "Erro interno no banco de cadastros."}
+    )
 
 pasta_projeto = Path(__file__).parent
 
