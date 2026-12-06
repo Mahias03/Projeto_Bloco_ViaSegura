@@ -321,4 +321,4 @@ try:
         st.caption(f"{total_acidentes:,} acidentes correspondem aos filtros. A tabela mostra até 500.")
 
 except FileNotFoundError:
-    st.error("O arquivo amostra_acidentes.csv não foi encontrado.")
+    st.error(f"O arquivo {caminho_dados.name} não foi encontrado.")
