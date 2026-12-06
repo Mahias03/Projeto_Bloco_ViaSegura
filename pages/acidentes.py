@@ -33,7 +33,13 @@ try:
 
     if arquivo_enviado is not None:
         try:
-            novos_dados = pd.read_csv(arquivo_enviado, sep=None, engine="python")
+            novos_dados = pd.read_csv(
+                arquivo_enviado,
+                sep=None,
+                engine="python",
+                encoding="utf-8-sig",
+                dtype=dados.dtypes.to_dict(),
+            )
 
             colunas_ausentes = [coluna for coluna in dados.columns if coluna not in novos_dados.columns]
 

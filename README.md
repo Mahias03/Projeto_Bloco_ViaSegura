@@ -171,7 +171,7 @@ Se a coleta dos textos falhar, restaure a cópia da lista anterior para manter o
 
 O painel e a API consultam a base de 342.670 ocorrências registradas pela PRF em rodovias federais de 2021 a 2025. A rota GET /acidentes também inclui cadastros locais do SQLite, identificados pelo prefixo API-. Cada consulta retorna até 20 registros por padrão e aceita um limite de até 100.
 
-A API funciona localmente e os dados enviados para ela não possuem armazenamento permanente.
+A API é executada localmente. Os cadastros enviados por `POST /acidentes` ficam no SQLite e persistem após reiniciar o serviço. Os arquivos enviados por upload na página Acidentes ficam disponíveis durante a sessão do usuário.
 
 A LLM é experimental e pode gerar textos incorretos, contraditórios ou incompletos. Os indicadores e a tabela devem ser usados para conferir seus resultados.
 
@@ -179,10 +179,5 @@ Os resumos das notícias devem ser conferidos com as matérias originais. Nos te
 
 ## Melhorias futuras
 
-- Utilizar os dados completos da PRF entre 2021 e 2025.
-- Adicionar filtros por ano, município e rodovia.
-- Integrar a API de Localidades do IBGE.
-- Criar um mapa interativo utilizando latitude e longitude.
-- Adicionar armazenamento permanente aos dados recebidos pela API.
-- Desenvolver novos gráficos e indicadores.
-- Publicar a aplicação e a API em serviços de hospedagem.
+- Avaliar os resumos do Qwen em mais notícias e recortes da PRF, verificando a fidelidade dos números, períodos e categorias.
+- Hospedar o painel e a API em um ambiente com recursos para executar o Qwen e armazenamento persistente para o SQLite.

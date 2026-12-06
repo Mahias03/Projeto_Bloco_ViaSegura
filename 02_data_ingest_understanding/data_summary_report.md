@@ -62,6 +62,8 @@ As colunas do arquivo são verificadas antes da inclusão. Os novos registros s�
 
 Os dados enviados são mantidos durante a sessão do usuário, mas não são gravados permanentemente. Também é possível baixar os registros apresentados após a aplicação dos filtros.
 
+No teste da BR-101/RJ em 2025, o CSV exportado continha 2.415 acidentes, 138 mortos e 2.987 feridos. O reenvio do mesmo arquivo preservou os três totais. A inclusão de uma ocorrência fictícia com ID próprio elevou a contagem para 2.416. Após aplicar e limpar o filtro de fase do dia, o painel voltou a exibir 2.416. A remoção dos dados enviados restaurou as 2.415 ocorrências originais.
+
 ## 5. Tratamentos realizados
 
 Os principais tratamentos são:
