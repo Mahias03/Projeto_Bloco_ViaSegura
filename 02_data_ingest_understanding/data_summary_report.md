@@ -22,11 +22,13 @@ As principais informações utilizadas são:
 | Localização | uf, br, km e municipio | Identificar onde o acidente ocorreu |
 | Características | causa_acidente, tipo_acidente, classificacao_acidente e fase_dia | Analisar as condições da ocorrência |
 | Consequências | pessoas, mortos e feridos | Gerar os indicadores da aplicação |
-| Coordenadas | latitude e longitude | Possibilitar análises geográficas futuras |
+| Coordenadas | latitude e longitude | Localizar os acidentes no mapa interativo |
 
 Na aplicação, esses dados são utilizados nos filtros, indicadores e na tabela de acidentes.
 
-## 3. Notícias sobre segurança viária
+## 3. Fontes complementares
+
+### Notícias do Observatório Nacional de Segurança Viária
 
 A segunda fonte utilizada é a página de comunicação do Observatório Nacional de Segurança Viária:
 
@@ -48,7 +50,7 @@ O uso de Selenium foi avaliado, mas não foi necessário porque o conteúdo util
 
 ### Indicador nacional ODS 3.6.1
 
-A página Início apresenta a taxa brasileira de mortalidade por lesões detrânsito entre 2000 e 2024. O coletor usa Selenium com Microsoft Edge para ler o gráfico após o carregamento por JavaScript. Em 2024, o portal, o CSV e o painel apresentaram 17,5 óbitos por 100 mil habitantes. [Fonte oficial](https://odsbrasil.gov.br/objetivo3/indicador361)
+A página Início apresenta a taxa brasileira de mortalidade por lesões de trânsito entre 2000 e 2024. O coletor usa Selenium com Microsoft Edge para ler o gráfico após o carregamento por JavaScript. Em 2024, o portal, o CSV e o painel apresentaram 17,5 óbitos por 100 mil habitantes. [Fonte oficial](https://odsbrasil.gov.br/objetivo3/indicador361)
 
 O painel lê o CSV versionado. Para refazer a coleta, execute`python 02_data_ingest_understanding/coletar_ods.py` na raiz do projeto,com o ambiente virtual ativo, Edge instalado e acesso à internet.
 
@@ -68,7 +70,9 @@ Os principais tratamentos são:
 - remoção de registros duplicados;
 - conversão das quantidades de mortos e feridos para valores numéricos, considerando valores ausentes ou não numéricos como zero;
 - tratamento de valores ausentes;
-- aplicação de filtros por estado, classificação e fase do dia;
+- Aplicação de filtros por ano, estado, município, rodovia, classificação e fase do dia.
+- Consulta do código municipal pela API de Localidades do IBGE quando há um único estado e um único município selecionados.
+- Exibição de até 5.000 pontos com coordenadas válidas no mapa. Esse limite se aplica apenas ao mapa. Os indicadores consideram todos os registros filtrados.
 - separação e contagem das palavras das notícias;
 - remoção de palavras comuns na análise textual;
 - utilização de cache para evitar processamentos repetidos.
@@ -109,11 +113,16 @@ A API valida a estrutura e as contagens recebidas. Para resultados com acidentes
 
 O texto gerado é experimental e pode conter erros ou contradições. Os indicadores e a tabela devem ser consultados para conferência.
 
-## 9. Possibilidades futuras
+## 9. Validação dos indicadores no painel
 
-Nas próximas etapas, o projeto poderá incluir:
+Com os filtros de 2025, RJ e BR-101, o painel apresentou 2.415 acidentes,
+138 mortos e 2.987 feridos. A soma das quatro fases do dia coincidiu com
+os três totais exibidos nos cartões.
 
-- filtros por município, rodovia e período;
-- integração com a API de Localidades do IBGE;
-- mapa interativo utilizando latitude e longitude;
-- novos gráficos e indicadores.
+O pleno dia concentrou o maior número de acidentes (1.400). A plena noite
+concentrou 83 das 138 mortes (60,1%). Se a prioridade do gestor é prevenir
+mortes, esse resultado justifica investigar primeiro os trechos com
+ocorrências fatais em plena noite. A comparação de risco entre períodos
+exigiria dados sobre o volume de tráfego.
+
+[Ver filtros e tabela no painel](../evidencias/acidentes_br101_rj_2025.png)

@@ -28,7 +28,7 @@ Apoiar gestores de segurança viária na identificação de prioridades de inves
 
 ## 5. Objetivos específicos
 
-- Organizar uma amostra dos dados oficiais de acidentes disponibilizados pela PRF.
+- Consolidar os registros anuais de acidentes da PRF de 2021 a 2025 em uma base por ocorrência.
 - Apresentar indicadores de acidentes, pessoas feridas e mortes.
 - Permitir filtros por estado, classificação do acidente e fase do dia.
 - Apresentar os registros filtrados em uma tabela interativa.
@@ -48,8 +48,8 @@ Apoiar gestores de segurança viária na identificação de prioridades de inves
 
 | Meta | Indicador de sucesso |
 |---|---|
-| Carregar os dados de acidentes | Amostra da PRF apresentada sem erros |
-| Permitir a consulta interativa | Filtros por estado, classificação e fase do dia funcionando |
+| Carregar os dados de acidentes | Painel sem filtros apresenta 342.670 acidentes, 28.671 mortos e 391.546 feridos. |
+| Permitir a consulta interativa | Filtros por ano, estado, município, rodovia, classificação e fase do dia funcionando |
 | Apresentar os principais indicadores | Quantidades de acidentes, feridos e mortos atualizadas pelos filtros |
 | Organizar a interface | Navegação funcionando entre páginas com finalidades distintas |
 | Integrar conteúdo externo | Notícias coletadas com Requests e BeautifulSoup e armazenadas em CSV |
@@ -93,9 +93,13 @@ Os indicadores descrevem as ocorrências registradas pela PRF em rodovias federa
 
 ### Itens incluídos no escopo atual
 
-- Utilização de uma amostra de acidentes registrados pela PRF em 2025.
+- Análise de 342.670 ocorrências registradas pela PRF em rodovias federais de 2021 a 2025, com uma linha por acidente.
 - Apresentação de indicadores de acidentes, feridos e mortos.
-- Aplicação de filtros interativos.
+- Filtros por ano, estado, município, rodovia, classificação do acidente e fase do dia.
+- Comparação de acidentes, mortos e feridos por ano e por fase do dia, com análise dos tipos de acidente e das causas registradas pela PRF.
+- Mapa interativo com até 5.000 ocorrências com coordenadas válidas no recorte selecionado.
+- Consulta do código municipal à API de Localidades do IBGE quando o usuário seleciona um estado e um município.
+- Apresentação da série nacional do indicador ODS 3.6.1, de 2000 a 2024, na página Início.
 - Exibição dos registros em tabela.
 - Upload de arquivos CSV compatíveis com a base.
 - Download dos dados filtrados.
@@ -105,7 +109,7 @@ Os indicadores descrevem as ocorrências registradas pela PRF em rodovias federa
 - Armazenamento do conteúdo coletado em CSV.
 - Pesquisa e análise das notícias coletadas.
 - API para consulta de acidentes e notícias.
-- Rota POST para validação e envio temporário de registros.
+- Cadastro de ocorrências pela rota `POST /acidentes` em um banco SQLite local, separado da base oficial da PRF. Os cadastros continuam disponíveis em `GET /acidentes` após reiniciar a API.
 - Integração da API com a aplicação Streamlit.
 - Controle de versão com Git e GitHub.
 - Geração experimental de resumos pela rota `POST /resumo`, utilizando uma LLM local.
@@ -117,11 +121,8 @@ Para resumir as notícias, a aplicação envia o texto coletado à LLM com instr
 
 - Monitoramento de acidentes em tempo real.
 - Análise de acidentes ocorridos exclusivamente em vias estaduais ou municipais.
-- Integração completa dos dados de 2021 a 2025.
 - Previsão de acidentes utilizando aprendizado de máquina.
 - Geração automática de conclusões por uma LLM.
-- Mapa interativo de acidentes.
-- Armazenamento permanente dos registros enviados pela API.
 - Implantação pública da API.
 - Geração de conclusões definitivas ou recomendações sem conferência humana.
 
@@ -131,17 +132,18 @@ Os itens fora do escopo atual poderão ser considerados em etapas futuras.
 
 ### Polícia Rodoviária Federal
 
-Fonte principal dos registros de acidentes. O protótipo utiliza uma amostra de 20 acidentes extraídos da base de 2025.
+A PRF disponibiliza arquivos anuais de acidentes em rodovias federais, agrupados por ocorrência. O projeto consolidou os cinco arquivos de 2021 a 2025 em uma base Parquet com 342.670 ocorrências, 28.671 mortos e 391.546 feridos. Os totais de cada ano foram conferidos no painel.
 
 ### Observatório Nacional de Segurança Viária
 
 Fonte do conteúdo coletado da web. São extraídos títulos, subtítulos, datas, links e textos das notícias para consulta, análise e sumarização.
 
-O uso de Selenium foi avaliado, mas não foi necessário porque o conteúdo utilizado está disponível no HTML obtido pelo Requests.
+Os scripts usam Requests para obter o HTML das páginas do ONSV e BeautifulSoup para extrair a lista de notícias e o texto de cada matéria.
 
 ### Instituto Brasileiro de Geografia e Estatística
 
-Fonte prevista para uma etapa futura de padronização e complementação das informações geográficas de estados e municípios.
+- A API de Localidades fornece o código oficial do município selecionado na página Acidentes. A consulta utiliza o estado e o nome do município registrado pela PRF.
+- O portal ODS Brasil fornece a série nacional do indicador 3.6.1, que mede os óbitos por lesões de trânsito por 100 mil habitantes. O Selenium coleta os valores do gráfico de 2000 a 2024 e os salva em CSV. A página Início apresenta essa série como contexto nacional.
 
 ## 11. Stakeholders
 
@@ -149,7 +151,7 @@ Fonte prevista para uma etapa futura de padronização e complementação das in
 - Instituição de ensino: Instituto Infnet.
 - Fornecedor dos dados de acidentes: Polícia Rodoviária Federal.
 - Fornecedor do conteúdo sobre segurança viária: Observatório Nacional de Segurança Viária.
-- Fonte geográfica prevista: Instituto Brasileiro de Geografia e Estatística.
+- Instituto Brasileiro de Geografia e Estatística (IBGE) — fornece os códigos municipais pela API de Localidades e disponibiliza o indicador nacional 3.6.1 no portal ODS Brasil.
 - Usuários: cidadãos, motoristas, estudantes, pesquisadores, profissionais e gestores públicos.
 
 ## 12. Tecnologias utilizadas
@@ -170,6 +172,9 @@ Fonte prevista para uma etapa futura de padronização e complementação das in
 - PyTorch
 - Transformers
 - Hugging Face Hub
+- Selenium
+- PyArrow
+- SQLite
 
 ## 13. Principais entregáveis
 
@@ -181,7 +186,9 @@ Fonte prevista para uma etapa futura de padronização e complementação das in
 - API com rotas GET e POST.
 - Documentação automática da API.
 - Script separado para coleta de notícias.
-- Arquivo CSV com a amostra de acidentes.
+- Base consolidada da PRF em `02_data_ingest_understanding/data/acidentes_prf_2021_2025.parquet`, com os scripts `conferir_bases_prf.py` e `preparar_base_prf.py` para conferir e preparar os arquivos anuais.
+- Série nacional do ODS 3.6.1 em `02_data_ingest_understanding/data/ods_3_6_1_brasil.csv`, com o script `coletar_ods.py` para reproduzir a coleta.
+- Capturas do painel em `evidencias/inicio.png` e `evidencias/acidentes_br101_rj_2025.png`, que documentam a decisão do gestor e os indicadores usados para justificá-la.
 - Arquivo CSV com as notícias coletadas.
 - Serviço de upload e download de arquivos CSV.
 - Nuvem de palavras e estatísticas do conteúdo coletado.
@@ -197,11 +204,5 @@ A interface, a coleta de dados e a API são mantidas em arquivos separados. O Gi
 
 ## 15. Melhorias futuras
 
-- Ampliar a análise para os dados completos da PRF entre 2021 e 2025.
-- Adicionar filtros por ano, município e rodovia.
-- Integrar a API de Localidades do IBGE.
-- Criar um mapa interativo utilizando latitude e longitude.
-- Desenvolver novos gráficos e indicadores.
-- Armazenar permanentemente os registros enviados pela API.
 - Melhorar a avaliação e a confiabilidade dos resumos gerados pela LLM.
 - Preparar a implantação pública da aplicação e da API.
