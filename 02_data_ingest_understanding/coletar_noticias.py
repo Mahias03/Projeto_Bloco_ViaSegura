@@ -43,7 +43,7 @@ if not urls_noticias:
 noticias = []
 
 # Limita a coleta às dez primeiras notícias encontradas.
-for url_noticia in urls_noticias[:10]:
+for url_noticia in urls_noticias[:20]:
     resposta_noticia = requests.get(
         url_noticia,
         headers=cabecalhos,

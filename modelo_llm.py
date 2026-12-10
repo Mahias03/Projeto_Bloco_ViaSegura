@@ -12,7 +12,6 @@ def carregar_modelo():
 
     return tokenizador, modelo
 
-
 def gerar_resumo(tokenizador, modelo, dados):
     instrucao = (
         "Você é um assistente do projeto Via Segura. "

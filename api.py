@@ -16,6 +16,8 @@ import sqlite3
 from contextlib import closing
 from fastapi.responses import JSONResponse
 
+from comum import caminho_dados, caminho_noticias
+
 class UnidadeFederativa(str, Enum):
     AC = "AC"
     AL = "AL"
@@ -45,12 +47,10 @@ class UnidadeFederativa(str, Enum):
     SE = "SE"
     TO = "TO"
 
-
 class ClassificacaoAcidente(str, Enum):
     com_vitimas_fatais = "Com Vítimas Fatais"
     com_vitimas_feridas = "Com Vítimas Feridas"
     sem_vitimas = "Sem Vítimas"
-
 
 class FaseDia(str, Enum):
     amanhecer = "Amanhecer"
@@ -71,7 +71,6 @@ class RespostaInicio(BaseModel):
     projeto: str
     mensagem: str
     status: str
-
 
 class AcidenteConsultado(BaseModel):
     id: int | float | str
@@ -98,11 +97,9 @@ class AcidenteConsultado(BaseModel):
     latitude: int | float | str
     longitude: int | float | str
 
-
 class RespostaConsultaAcidentes(BaseModel):
     quantidade: int
     acidentes: list[AcidenteConsultado]
-
 
 class NoticiaConsultada(BaseModel):
     titulo: str
@@ -111,15 +108,12 @@ class NoticiaConsultada(BaseModel):
     link: str
     fonte: str
 
-
 class RespostaConsultaNoticias(BaseModel):
     quantidade: int
     noticias: list[NoticiaConsultada]
 
-
 class AcidenteRecebido(NovoAcidente):
     id: str
-
 
 class RespostaEnvioAcidente(BaseModel):
     mensagem: str
@@ -149,20 +143,6 @@ async def tratar_erro_sqlite(request, erro):
     )
 
 pasta_projeto = Path(__file__).parent
-
-caminho_dados = (
-    pasta_projeto
-    / "02_data_ingest_understanding"
-    / "data"
-    / "acidentes_prf_2021_2025.parquet"
-)
-
-caminho_noticias = (
-    pasta_projeto
-    / "02_data_ingest_understanding"
-    / "data"
-    / "noticias_seguranca_viaria.csv"
-)
 
 banco_api = caminho_dados.parent / "cadastros_api.sqlite3"
 
@@ -316,8 +296,6 @@ class DadosResumo(BaseModel):
 
         return self
 
-
-
 class RespostaResumo(BaseModel):
     tipo_analise: str
     dados: DadosResumo
@@ -382,11 +360,9 @@ def resumir_acidentes(dados: DadosResumo):
 class DadosNoticia(BaseModel):
     texto: str = Field(min_length=100, max_length=8000)
 
-
 class RespostaNoticia(BaseModel):
     tipo_analise: str
     resumo: str
-
 
 @app.post("/resumo-noticia", response_model=RespostaNoticia)
 def resumir_noticia(dados: DadosNoticia):

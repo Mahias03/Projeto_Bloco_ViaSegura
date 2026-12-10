@@ -1,10 +1,8 @@
 import re
 from collections import Counter
 from pathlib import Path
-
 import pandas as pd
 import streamlit as st
-
 
 pasta_projeto = Path(__file__).parent
 
@@ -12,23 +10,19 @@ caminho_dados = (
     pasta_projeto
     / "02_data_ingest_understanding"
     / "data"
-    / "acidentes_prf_2021_2025.parquet"
-)
+    / "acidentes_prf_2021_2025.parquet")
 
 caminho_noticias = (
     pasta_projeto
     / "02_data_ingest_understanding"
     / "data"
-    / "noticias_seguranca_viaria.csv"
-)
-
+    / "noticias_seguranca_viaria.csv")
 
 @st.cache_data
 def carregar_dados(caminho):
     if caminho.suffix == ".parquet":
         return pd.read_parquet(caminho)
     return pd.read_csv(caminho)
-
 
 @st.cache_data
 def analisar_noticias(dados):

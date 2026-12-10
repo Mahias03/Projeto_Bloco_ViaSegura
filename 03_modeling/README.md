@@ -176,7 +176,7 @@ Os tempos foram observados no computador utilizado no desenvolvimento e podem va
 
 Foi realizada uma geração por versão. A comparação documenta o resultado desta matéria.
 
-### AT — Resumo de acidentes na BR-101/RJ em 2025
+### Resumo de acidentes na BR-101/RJ em 2025
 
 A primeira geração omitiu o ano e a rodovia e alterou os nomes de duas fases.
 Após enviar os filtros pela API e ajustar o prompt, o Qwen reproduziu

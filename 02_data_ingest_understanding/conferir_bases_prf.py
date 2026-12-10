@@ -8,14 +8,12 @@ from io import TextIOWrapper
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-
 def localizar_csv(zip_aberto, ano):
     nome = f"datatran{ano}.csv"
     candidatos = [p for p in zip_aberto.namelist() if Path(p).name.lower() == nome]
     if len(candidatos) != 1:
         raise ValueError(f"{zip_aberto.filename}: esperado exatamente um {nome}.")
     return candidatos[0]
-
 
 def escolher_zip(pasta, ano):
     padrao = re.compile(rf"datatran{ano}(?: \(\d+\))?\.zip", re.IGNORECASE)
@@ -32,7 +30,6 @@ def escolher_zip(pasta, ano):
             raise ValueError(f"{ano}: os CSVs diferem entre {nomes}. Confira qual versão veio da PRF antes de prosseguir.")
         print(f"{ano}: as cópias contêm o mesmo CSV. O ano será contado uma vez.")
     return next((p for p in arquivos if p.name.lower() == f"datatran{ano}.zip"), arquivos[0])
-
 
 def contar_ocorrencias(caminho, ano, ids_vistos):
     with ZipFile(caminho) as pacote, pacote.open(localizar_csv(pacote, ano)) as arquivo:
@@ -52,7 +49,6 @@ def contar_ocorrencias(caminho, ano, ids_vistos):
         raise ValueError(f"{caminho.name}: CSV sem ocorrências.")
     return quantidade
 
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pasta", nargs="?", type=Path, default=Path.home() / "Downloads")
@@ -63,7 +59,6 @@ def main():
         quantidade = contar_ocorrencias(caminho, ano, ids_vistos)
         print(f"{ano}: {quantidade:,} ocorrências".replace(",", "."))
     print(f"Total: {len(ids_vistos):,} ocorrências".replace(",", "."))
-
 
 if __name__ == "__main__":
     try:

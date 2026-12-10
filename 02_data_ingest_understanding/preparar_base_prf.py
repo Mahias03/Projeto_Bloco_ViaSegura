@@ -1,10 +1,7 @@
 from pathlib import Path
 from zipfile import ZipFile
-
 import pandas as pd
-
 from conferir_bases_prf import escolher_zip, localizar_csv
-
 
 def ler_ano(pasta, ano):
     caminho = escolher_zip(pasta, ano)
@@ -28,7 +25,6 @@ def ler_ano(pasta, ano):
         dados[coluna] = pd.to_numeric(dados[coluna].str.replace(",", ".", regex=False))
 
     return dados
-
 
 def main():
     pasta = Path.home() / "Downloads"
